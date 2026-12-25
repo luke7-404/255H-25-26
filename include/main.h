@@ -46,7 +46,8 @@
 // More includes here...
 #include "autons.hpp"
 #include "subsystems.hpp"
-
+#include "auto_claw.hpp"
+#include "claw_rumble.hpp"
 
 /**
  * If you find doing pros::Motor() to be tedious and you'd prefer just to do

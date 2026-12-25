@@ -1,5 +1,4 @@
 #include "menu.hpp"
-
 /////
 // For installation, upgrading, documentations, and tutorials, check out our website!
 // https://ez-robotics.github.io/EZ-Template/
@@ -8,12 +7,12 @@
 // Chassis constructor.
 ez::Drive chassis(
     // These are your drive motors, the first motor is used for sensing!
-    {14, -12, -13},  // Left Chassis Ports (negative port will reverse it!)
-    {-17, 18, 21},  // Right Chassis Ports (negative port will reverse it!)
+    {-11, -12,-13},  // Left Chassis Ports (negative port will reverse it!)
+    {17,18,19},  // Right Chassis Ports (negative port will reverse it!)
 
-   
-    5,      // IMU Port      
-    3.25,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
+
+    4,      // IMU Port
+    2.75,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
     450);   // Wheel RPM = cartridge * (motor gear / wheel gear)
 
 Auton_Functions autonFunc; // Auton function object
@@ -42,6 +41,8 @@ void printMenu(){
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
+  printf("INIT STARTED\n");
+  fflush(stdout);
 
   pros::delay(500);  // Stop the user from doing anything while legacy ports configure
 
@@ -58,9 +59,10 @@ void initialize() {
   // Initialize chassis and auton selector
   chassis.initialize();
   master.rumble(chassis.drive_imu_calibrated() ? "." : "---");
-  
 
-  // start tasks 
+
+
+  // start tasks
   menu.init();
   pros::Task printGUI(printMenu);
 }
@@ -77,6 +79,7 @@ void initialize() {
  * from where it left off.
  */
 void autonomous() {
+  resetLiftPID();                             // Zero the lift position for this auton
   chassis.pid_targets_reset();                // Resets PID targets to 0
   chassis.drive_imu_reset();                  // Reset gyro position to 0
   chassis.drive_sensor_reset();               // Reset drive sensors to 0
@@ -87,11 +90,11 @@ void autonomous() {
   // Make Blue and Red autonomous objects
   Auton_Functions::BLUE_Auton Blue(autonFunc);
   Auton_Functions::RED_Auton Red(autonFunc);
-  
+
 
   // Switch conditional statement to choose from any of the 9 scenarios
   switch (autonID){
-    
+
     // SKILLS
     case '1': // Flow through design because regardless if it is blue or red, the process is the same
     case 'A':
@@ -105,20 +108,20 @@ void autonomous() {
       Blue.~BLUE_Auton(); // Since it is a general function destroy objects
       Red.~RED_Auton();
       break;
-      
-      case 'B': // General Function for AWP1 
+
+      case 'B': // General Function for AWP1
       autonFunc.AWP1();
       Blue.~BLUE_Auton(); // Since it is a general function destroy objects
       Red.~RED_Auton();
       break;
-      
+
       // AWP 2
       case '3': // General Function for AWP2
       autonFunc.AWP2();
       Blue.~BLUE_Auton(); // Since it is a general function destroy objects
       Red.~RED_Auton();
       break;
-      
+
       case 'C': // General Function for AWP2
       autonFunc.AWP2();
       Blue.~BLUE_Auton(); // Since it is a general function destroy objects
@@ -132,35 +135,36 @@ void autonomous() {
 
     case 'D': //? B1
         Red.~RED_Auton();
-        Blue.b1(); 
+        Blue.b1();
       break;
-      
-    case '5': //! R2    
+
+    case '5': //! R2
         Blue.~BLUE_Auton(); // Destroy object since we aren't using it
         Red.r2();
       break;
 
-    case 'E': //? B2    
+    case 'E': //? B2
         Red.~RED_Auton(); // Destroy object since we aren't using it
         Blue.b2();
       break;
 
-    case '6': //! R3    
+    case '6': //! R3
         Blue.~BLUE_Auton(); // Destroy object since we aren't using it
         Red.r3();
       break;
 
-    case 'F': //? B3    
+    case 'F': //? B3
         Red.~RED_Auton(); // Destroy object since we aren't using it
         Blue.b3();
       break;
-      
+
     default: // If nothing ran, destroy objects
         Blue.~BLUE_Auton();
         Red.~RED_Auton();
       break;
   }
 
+  stopLiftPID();                              // Stop and hold after auton
 }
 
 /**
@@ -218,47 +222,33 @@ void opcontrol() {
   // This is preference to what you like to drive on
   chassis.drive_brake_set(MOTOR_BRAKE_COAST);
 
+  resetClawRumble();  // interview rumble feature always starts OFF
+
  while (true) {
-// . . .
-    // Put more user control code here!
-    // . . .
 
-    if (master.get_digital(DIGITAL_L1)){   // outtake
-      botIn.move(127);
-      topIn.move(-127);
+   if (master.get_digital(DIGITAL_L1)){ 
+      leftLift.move(-127);
+      rightLift.move(-127);
+    } else if (master.get_digital(DIGITAL_L2)){  
+       leftLift.move(127);
+      rightLift.move(127);
+    } else {  
+      leftLift.brake();
+      rightLift.brake();
+    }
 
-    } else if (master.get_digital(DIGITAL_L2)){  // store
-      BScore.extend();
-      AScore.extend();
-       botIn.move(-127);
-      topIn.move(127);
-
-    } else if (master.get_digital(DIGITAL_R2)){ // long goal score
-      AScore.retract();
-      BScore.extend();
-      botIn.move(-127);
-      topIn.move(127);
-      
-    } else if (master.get_digital(DIGITAL_R1)){  // mid goal score
-      AScore.extend();
-      BScore.retract();
-      botIn.move(-127);
-      topIn.move(127);
-    } else {   // if all else, stop
-      topIn.brake();
-      botIn.brake();
-    
-    };
-
-    if(master.get_digital_new_press(DIGITAL_B)) { // LittleW
-      LittleW.toggle();
-    } 
-
-    if(master.get_digital_new_press(DIGITAL_DOWN)) { // Descore
-      descore.toggle();
+    if (master.get_digital(DIGITAL_R1)){   
+      Claw.move(127);
+    } else if (master.get_digital(DIGITAL_R2)){   
+      Claw.move(-127);
+    } else {    
+      Claw.brake();
     }
 
    
+    // Interview rumble toggle (UP + DOWN) and cup-detection feedback
+    updateClawRumble();
+
     // Gives you some extras to make EZ-Template ezier
     ez_template_extras();
 

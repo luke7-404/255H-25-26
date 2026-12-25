@@ -10,7 +10,6 @@ uint8_t LCD_Menu::viewing = 0; // Tracks screen being viewed
 lv_obj_t* LCD_Menu::tabBar = nullptr; // Main tab bar container
 lv_obj_t* LCD_Menu::redAuton = nullptr; // Red auton screen container
 lv_obj_t* LCD_Menu::blueAuton = nullptr; // Blue auton screen container
-lv_obj_t* LCD_Menu::systemScreen = nullptr; // System info screen container
 lv_obj_t* LCD_Menu::selectedAutonLabel = nullptr; // Label for displaying selected autonomous routine
 lv_obj_t* LCD_Menu::telemetryLabel = nullptr; // Label object for printing diagnostics
 lv_timer_t* LCD_Menu::screenTimer = nullptr; // Timer for updating system screen
@@ -36,17 +35,14 @@ LCD_Menu::~LCD_Menu(){
 void LCD_Menu::init() {
   // Create the main tab bar and buttons
   this->makeButtons();
-  screenTimer = lv_timer_create(timerHandler_STATIC, 200, nullptr); // Create a timer to update the screen
+  screenTimer = lv_timer_create(timerHandler_STATIC, 1500, nullptr); // Create a timer to update the screen
   lv_event_send(redAuton, LV_EVENT_CLICKED, NULL); // Send a click event to the red auton tab
 }
 
 void LCD_Menu::makeButtons() {
     
-  LV_IMG_DECLARE(bg); // declare the file that holds the background image
   // Create a tab view with tabs at the top and a height of 26 pixels
   tabBar = lv_tabview_create(lv_scr_act(), LV_DIR_TOP, 26);
-  // Set the background color of the tab view to blue
-  lv_obj_set_style_bg_img_src(tabBar, &bg, LV_PART_MAIN);
   
   // Get the tab buttons container (btnm)
   lv_obj_t* btnm = lv_tabview_get_tab_btns(tabBar);
@@ -59,7 +55,6 @@ void LCD_Menu::makeButtons() {
   // Add tabs to the tab view
   redAuton = lv_tabview_add_tab(tabBar, "RED Auton");
   blueAuton = lv_tabview_add_tab(tabBar, "BLUE Auton");
-  systemScreen = lv_tabview_add_tab(tabBar, "System");
 
   // Add an event callback to the tab bar to handle tab clicks
   lv_obj_add_event_cb(tabBar, tabHandler_STATIC, LV_EVENT_CLICKED, nullptr);
@@ -67,7 +62,6 @@ void LCD_Menu::makeButtons() {
   // Add event callbacks to each tab to handle tab-specific clicks
   lv_obj_add_event_cb(redAuton, redAuton_eventHandler_STATIC, LV_EVENT_CLICKED, nullptr);
   lv_obj_add_event_cb(blueAuton, blueAuton_eventHandler_STATIC, LV_EVENT_CLICKED, nullptr);
-  lv_obj_add_event_cb(systemScreen, system_eventHandler_STATIC, LV_EVENT_CLICKED, nullptr);
 
   // Set the active tab to the last viewed tab without animation
   lv_tabview_set_act(tabBar, viewing, LV_ANIM_OFF);
@@ -113,10 +107,6 @@ void LCD_Menu::tabHandler_STATIC(lv_event_t* e) {
         // Send a click event to the blueAuton tab
         lv_event_send(blueAuton, LV_EVENT_CLICKED, NULL);
       break;
-    case 2:
-        // Send a click event to the systemScreen tab
-        lv_event_send(systemScreen, LV_EVENT_CLICKED, NULL);
-      break;
   }
 }
 
@@ -153,7 +143,7 @@ void LCD_Menu::printAuton(lv_color_t color) {
     lv_obj_t *btn = lv_btn_create(lv_scr_act());
     lv_obj_set_size(btn, start_X2 - start_X1, start_Y2 - start_Y1);
     // Set button background color to black
-    lv_obj_set_style_bg_color(btn, BLACK, 0);
+    lv_obj_set_style_bg_color(btn, WHITE, 0); //! IF BUTTONS ARE TWEAKING CHANGE THIS TO BLACK
     // Align the button to the top-left corner with the specified offsets
     lv_obj_align(btn, LV_ALIGN_TOP_LEFT, start_X1, start_Y1);
 
@@ -259,10 +249,12 @@ void LCD_Menu::auton_eventHandler_STATIC(lv_event_t* e) {
 
 // -------------------------------- SYSTEM FUNC -------------------------------- //
 
+
 void LCD_Menu::printPose() {
   // Create a text string with the current pose of the drivetrain
   char text[100];
-  std::sprintf(text, "X: %.2f\nY: %.2f\nHeading: %.2f", chassis.odom_x_get(), chassis.odom_y_get(), chassis.drive_imu_get());
+  //std::sprintf(text, "X: %.2f\nY: %.2f\nHeading: %.2f", chassis.odom_x_get(), chassis.odom_y_get(), chassis.drive_imu_get());
+  std::sprintf(text, "Heading: %.2f", chassis.drive_imu_get()); //!IF DISPLAY ISNT WOKRING DELETE AND UNCOMMENT TOP LINE
   // Set the text of the label
   lv_label_set_text(telemetryLabel, text);
   // Align the label to the top-left corner with the specified offsets
@@ -272,11 +264,13 @@ void LCD_Menu::printPose() {
 
 
 // A function that will iterate through an array of type motor and print the motors and multiple attributes of them
+
+/*
 void LCD_Menu::listMotors() {
 
   std::vector<pros::Motor> motors = {};
-  /*std::vector<pros::Motor> leftChassis = chassis.left_motors();
-  std::vector<pros::Motor> rightChassis = chassis.right_motors();*/
+  std::vector<pros::Motor> leftChassis = chassis.left_motors();
+  std::vector<pros::Motor> rightChassis = chassis.right_motors();
   std::stringstream motorData; // Create a string to store the motor data
 
 
@@ -295,12 +289,13 @@ void LCD_Menu::listMotors() {
   // Align the label to the top-left corner with the specified offsets
   lv_obj_align(telemetryLabel, LV_ALIGN_TOP_MID, 0, 30);
   lv_obj_set_style_text_font(telemetryLabel, &lv_font_montserrat_16, 0);
-}
+} 
+*/
 
 void LCD_Menu::printSystem() {
   // SD Card is inserted?, file created?, current file number
   // Create a text string with the diagnostics information for the motors
-  listMotors();
+  //listMotors();
   /*auto text = listMotors().c_str();
   // Set the text of the label
   lv_label_set_text(telemetryLabel, text);

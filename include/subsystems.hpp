@@ -5,23 +5,20 @@
 
 extern Drive chassis;
 
-// Your motors, sensors, etc. should go here.  Below are examples
+// Your motors, sensors, etc. should go here. Below are examples
 
-// intake motor group
-inline std::vector<pros::Motor> intakeMotors = {pros::Motor(11), pros::Motor(16)};
-#define topIn intakeMotors[0]
-#define botIn intakeMotors[1]
+// lift motor group
+inline std::vector<pros::Motor> liftMotors = {pros::Motor(8), pros::Motor(-9)};
+// CHANGED: Use references (&) instead of #define macros
+inline pros::Motor& leftLift = liftMotors[0];
+inline pros::Motor& rightLift = liftMotors[1];
 
+// Claw motor and distance sensor used by the autonomous-only auto-claw.
+inline std::vector <pros::Motor> clawMotor = {pros::Motor(7)};
+inline pros::Motor& Claw = clawMotor[0];
+
+inline pros::Distance AutoClawDistance(20);
 
 // PNEUMATICS
-inline pros::adi::Pneumatics LittleW('H', false);
-inline pros::adi::Pneumatics descore('D', false);
-inline pros::adi::Pneumatics BScore('C', false); // when Both A and B are both not extended it is in long goal scoring mode // 
-inline pros::adi::Pneumatics AScore('B', false); // when only B is extended it is in holding mode //
-                                                 // When Both A and B are both extended it is in Mid goal scoring mode //
-
-// The color sensor
-// inline pros::Optical name(6);
-
-// The rotation sensor
-// inline pros::Rotation name(7);
+//inline pros::adi::Pneumatics Clamp('A', false);
+//inline pros::adi::Pneumatics Flipper('B', false);

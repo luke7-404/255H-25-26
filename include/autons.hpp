@@ -1,20 +1,21 @@
 #pragma once
+#include "lift_pid.hpp"
 
 void default_constants();
 
 
 /**
  * @class Auton_Functions
- * 
+ *
  * @brief This class provides autonomous functions for a robot, including control over
  *        various pneumatic components and motor groups. It supports different autonomous
  *        routines for both red and blue sides of the field, as well as skills.
- * 
+ *
  * @details The class manages the state of the robot's claw using an enum `clawState` and
  *          provides methods to set the claw state and perform automatic clamping. It also
  *          includes nested structures for red and blue autonomous routines, each with
  *          specific strategies like goal rush and ring rush.
- * 
+ *
  */
 class Auton_Functions {
 
@@ -22,7 +23,7 @@ class Auton_Functions {
     // Constructor for the Auton_Functions class
     Auton_Functions(){}
 
-      
+
     void AWP1(); // Left Side of field
     void AWP2(); // Right Side of field
     void Skills(); // Skills is skills
